@@ -1,0 +1,6 @@
+set -e; cd /tmp/cab3
+ffmpeg -y -v error -f concat -safe 0 -i l.txt -i /tmp/cab/a.m4a -map 0:v -map 1:a -c copy -t 3600 -movflags +faststart film.mp4
+sm(){ ffmpeg -y -v error -ss $2 -t 27 -i film.mp4 -filter_complex "[0:v]split[a][b];[a]crop=684:608:1106:44,scale=1080:960,setsar=1[t];[b]crop=640:569:40:262,scale=1080:960,setsar=1[f];[t][f]vstack,ass=sh.ass[v]" -map "[v]" -map 0:a -af "loudnorm=I=-17:TP=-2,afade=t=in:d=0.3,afade=t=out:st=26:d=1" -ar 44100 -c:v libx264 -crf 22 -maxrate 4M -bufsize 8M -preset medium -profile:v main -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart $1; }
+sm cabin-short-troll.mp4 1006 & sm cabin-short-nisse.mp4 247 & wait
+i=0; rm -f ex.txt; for s in "0 30" "247 28" "1006 28" "2244 34" "2646 14" "3568 30"; do set -- $s; ffmpeg -nostdin -y -v error -ss $1 -t $2 -i film.mp4 -vf "scale=1280:-2,fade=t=in:d=0.5,fade=t=out:st=$(($2-1)):d=0.8" -af "afade=t=in:d=0.5,afade=t=out:st=$(($2-1)):d=0.9" -c:v libx264 -preset medium -b:v 560k -maxrate 900k -bufsize 1800k -profile:v main -pix_fmt yuv420p -c:a aac -ar 44100 -b:a 96k ex$i.mp4 & echo "file ex$i.mp4" >> ex.txt; i=$((i+1)); [ $i = 3 ] && wait; done; wait
+ffmpeg -y -v error -f concat -i ex.txt -c copy -movflags +faststart hytte-utdrag.mp4; ls -la *.mp4
