@@ -15,7 +15,7 @@ button:disabled{opacity:.6}:focus-visible{outline:3px solid var(--fg);outline-of
 article{border-top:1px solid var(--line);padding:20px 0;overflow-wrap:anywhere}article h2{font-size:1.05rem;margin:0}
 .liten{color:var(--sub);font-size:.92rem;margin:4px 0}.tekst{white-space:pre-wrap;background:var(--soft);padding:12px;border-radius:12px;margin:12px 0}
 textarea{width:100%;min-height:80px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
-label{display:block;margin-top:12px}[hidden]{display:none!important}
+label{display:block;margin-top:12px}.steg{margin:16px 0 0}.feil{background:var(--fg);color:var(--bg);padding:12px;border-radius:12px;margin:4px 0}[hidden]{display:none!important}
 </style></head><body>
 <header><h1>Knit Lingo – saker</h1></header>
 <main>
@@ -46,17 +46,18 @@ function tegn(){const nye=saker.filter(s=>!s.status),l=vis=='ny'?nye:saker;
 function kort(s){const a=el('article');a.append(el('h2',s.kode+' · '+(s.kategori||'')));
   a.append(el('p',s.tid.toLocaleString('nb-NO',{dateStyle:'medium',timeStyle:'short'})+' · '+(SKJERM[s.skjerm]||s.skjerm)+' · '+(s.sprak=='no'?'bruker appen på norsk':'bruker appen på engelsk, svar på engelsk'),'liten'),el('p',s.tekst,'tekst'));
   const d=el('details');d.append(el('summary','Tall og telefon'),el('p',s.tall,'liten'),el('p',s.enhet+' · versjon '+s.versjon+(s.pris?' · prissvar '+s.pris:''),'liten'));a.append(d);
-  let valgt=s.status||'';const rad=el('div',null,'rad');
-  for(const [k,t] of STATUS){const b=el('button',t);b.setAttribute('aria-pressed',k==valgt);b.onclick=()=>{valgt=k;for(const x of rad.children)x.setAttribute('aria-pressed',x==b);lagre.disabled=false};rad.append(b)}
-  const lab=el('label','Svar til testeren (valgfritt)'),svar=el('textarea');svar.maxLength=1000;svar.value=s.svar||'';svar.oninput=()=>{lagre.disabled=!valgt};lab.append(svar);
-  const lagre=el('button','Send svar','hoved'),slett=el('button','Slett saken'),m=el('p','','liten');m.setAttribute('role','status');lagre.disabled=true;
-  lagre.onclick=async()=>{lagre.disabled=true;m.textContent='Lagrer …';try{
+  let valgt=s.status||'';const velg=el('p','1. Hva gjorde du med saken?','steg'),rad=el('div',null,'rad');
+  for(const [k,t] of STATUS){const b=el('button',t);b.setAttribute('aria-pressed',k==valgt);b.onclick=()=>{valgt=k;for(const x of rad.children)x.setAttribute('aria-pressed',x==b);m.textContent='';m.className='liten'};rad.append(b)}
+  const lab=el('label','2. Skriv et svar til testeren (valgfritt)'),svar=el('textarea');svar.maxLength=1000;svar.value=s.svar||'';lab.append(svar);
+  const lagre=el('button','Send svar','hoved'),slett=el('button','Slett saken'),m=el('p','','liten');m.setAttribute('role','status');
+  lagre.onclick=async()=>{if(!valgt){m.className='feil';m.textContent='Ikke sendt ennå. Velg først «Rettet», «Lest, ingen endring nødvendig» eller «Kommer senere» over.';return}
+    lagre.disabled=true;m.className='liten';m.textContent='Lagrer …';try{
     await kall('/'+s.id+'?updateMask.fieldPaths=status&updateMask.fieldPaths=svar&currentDocument.exists=true',{method:'PATCH',body:JSON.stringify({fields:{status:{stringValue:valgt},svar:{stringValue:svar.value.trim()}}})});
-    s.status=valgt;s.svar=svar.value.trim();m.textContent='Sendt. Testeren ser svaret neste gang appen åpnes med nett.';
+    s.status=valgt;s.svar=svar.value.trim();m.textContent='Sendt. Testeren ser svaret neste gang appen åpnes med nett.';lagre.disabled=false;
     const n=saker.filter(x=>!x.status).length;$('filter').children[0].textContent=`Ubesvart (${n})`}catch(e){m.textContent=e.message;lagre.disabled=false}};
   let sikker=0;slett.onclick=async()=>{if(!sikker){sikker=1;slett.textContent='Trykk igjen for å slette for godt';setTimeout(()=>{sikker=0;slett.textContent='Slett saken'},4000);return}
     try{await kall('/'+s.id,{method:'DELETE'});saker=saker.filter(x=>x!=s);tegn()}catch(e){m.textContent=e.message}};
-  const k=el('div',null,'rad');k.append(lagre,slett);a.append(rad,lab,k,m);return a}
+  const k=el('div',null,'rad');k.append(lagre,slett);a.append(velg,rad,lab,k,m);return a}
 $('filter').onclick=e=>{const f=e.target.dataset.f;if(f){vis=f;tegn()}};
 $('last').onclick=hent;$('ut').onclick=()=>signOut(auth);
 $('inn').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>{$('msg').textContent='Innloggingen ble ikke fullført. Prøv igjen. ('+e.code+')'});
