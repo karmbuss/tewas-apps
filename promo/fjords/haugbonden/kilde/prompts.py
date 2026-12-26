@@ -13,7 +13,7 @@ P=[
 ('hb-10',"Christmas Eve on an old Norwegian farm, snow, a farmer family with a lantern pouring ale from a carved wooden ale bowl on a snow covered burial mound, warm and solemn mood, starry sky."),
 ('hb-11',"Inside a burial mound lit by a golden fire, "+G+", dancing happily alone with lifted arms, his cloak swinging, old wooden walls and roots in the ceiling, playful magical mood."),
 ('hb-12',"An old Norse king with grey beard and gold ring, sitting in a high seat in a Viking hall, speaking seriously to his people, pointing out through the open door towards a hill, firelight."),
-('hb-13',"Thin hungry Viking Age farmers in a dry failed grain field walking in a line to a large burial mound with gifts, bowls and a lamb, grey sky, sad and solemn."),
+('hb-13',"Thin hungry Viking Age farmers walking in a line through a poor, dry, low barley field towards a large plain grassy burial mound, carrying wooden bowls and a lamb as gifts, grey sky, sad and solemn. Only thin barley in the field, no maize."),
 ('hb-14',"A sleeping Viking Age man in a dark longhouse, above him in the smoke appears "+G+", with a crown, holding out a sword, a belt and a gold ring, dreamlike."),
 ('hb-15',"Inside a Viking hall at night, close-up of a mother's hands holding a newborn baby wrapped in white linen, an ornate old gold belt lying across the blanket, warm candlelight, tender."),
 ('hb-16',"A medieval Norwegian wooden statue of a crowned bearded holy king with an axe standing in a stone church niche, candles burning, and faintly behind him a green burial mound seen through a church window."),
