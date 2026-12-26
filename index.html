@@ -12,24 +12,28 @@ h2{margin:0 0 4px;font-size:22px}h2 span{font-weight:500;color:var(--muted);font
 <h1>Games by Tewas</h1><p>Free mobile games for iPhone and Android, made by Tewas, an independent developer in Norway. No energy limits and no loot boxes.</p>
 
 <section class="game" id="skyline"><img src="img/stabletarn.png" width="96" height="96" alt="Skyline Stack icon"><div><h2>Skyline Stack</h2><p>Tap at the right moment and build the tallest tower over 50 of the world's cities.</p>
-<p class="btns"><a class="ios" href="https://apps.apple.com/app/id6847203867">App Store (iPhone)</a><a class="android" href="https://play.google.com/store/apps/details?id=no.karmbuss.stabletarn&amp;referrer=utm_source%3Dtiktok%26utm_medium%3Dbio">Google Play (Android)</a></p>
+<p class="btns"><a class="ios" href="https://apps.apple.com/app/id6847203867">App Store (iPhone)</a><a class="android" href="https://play.google.com/store/apps/details?id=no.karmbuss.stabletarn&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dlanding">Google Play (Android)</a></p>
 <p class="small"><a href="skyline-stack/privacy/">Privacy</a> · <a href="skyline-stack/terms/">Terms</a></p></div></section>
 
 <section class="game" id="sound"><img src="img/lydarkeologen.png" width="96" height="96" alt="Sound Archaeologist icon"><div><h2>Sound Archaeologist</h2><p>A silent forest, an old keeper's diary and puzzles you solve with light and sound.</p>
-<p class="btns"><a class="ios" href="https://apps.apple.com/app/id6847199845">App Store (iPhone)</a><a class="android" href="https://play.google.com/store/apps/details?id=no.karmbuss.lydarkeologen&amp;referrer=utm_source%3Dtiktok%26utm_medium%3Dbio">Google Play (Android)</a></p>
+<p class="btns"><a class="ios" href="https://apps.apple.com/app/id6847199845">App Store (iPhone)</a><a class="android" href="https://play.google.com/store/apps/details?id=no.karmbuss.lydarkeologen&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dlanding">Google Play (Android)</a></p>
 <p class="small"><a href="sound-archaeologist/privacy/">Privacy</a> · <a href="sound-archaeologist/terms/">Terms</a></p></div></section>
 
 <section class="game" id="echo"><img src="img/gjenklang.png" width="96" height="96" alt="Echo Pulse icon"><div><h2>Echo Pulse</h2><p>Follow the echoes. A calm rhythm and memory game with real musical tones.</p>
-<p class="btns"><a class="ios" href="https://apps.apple.com/app/id6847198334">App Store (iPhone)</a><a class="android" href="https://play.google.com/store/apps/details?id=no.karmbuss.gjenklang&amp;referrer=utm_source%3Dtiktok%26utm_medium%3Dbio">Google Play (Android)</a></p>
+<p class="btns"><a class="ios" href="https://apps.apple.com/app/id6847198334">App Store (iPhone)</a><a class="android" href="https://play.google.com/store/apps/details?id=no.karmbuss.gjenklang&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dlanding">Google Play (Android)</a></p>
 <p class="small"><a href="echo-pulse/privacy/">Privacy</a> · <a href="echo-pulse/terms/">Terms</a></p></div></section>
 
 <section class="game" id="bubble"><img src="img/boblereisen.png" width="96" height="96" alt="Skyline Bubble Travel icon"><div><h2>Skyline Bubble Travel</h2><p>A relaxing bubble shooter: pop bubbles and travel the world map, city by city.</p>
-<p class="btns"><a class="ios" href="https://apps.apple.com/app/id6847199989">App Store (iPhone)</a><a class="android" href="https://play.google.com/store/apps/details?id=no.karmbuss.boblereisen&amp;referrer=utm_source%3Dtiktok%26utm_medium%3Dbio">Google Play (Android)</a></p>
+<p class="btns"><a class="ios" href="https://apps.apple.com/app/id6847199989">App Store (iPhone)</a><a class="android" href="https://play.google.com/store/apps/details?id=no.karmbuss.boblereisen&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dlanding">Google Play (Android)</a></p>
 <p class="small"><a href="boblereisen/privacy/">Privacy</a> · <a href="boblereisen/terms/">Terms</a></p></div></section>
 
 <p class="small">Older games: Bubble Rain (<a href="bubble-rain/privacy/">privacy</a> · <a href="bubble-rain/terms/">terms</a>) and Troll Sunrise (<a href="troll-sunrise/privacy/">privacy</a> · <a href="troll-sunrise/terms/">terms</a>), on Google Play.</p>
 <p class="small">Contact: <a href="mailto:skudebuss@gmail.com">skudebuss@gmail.com</a></p>
 <script>
+// Tag Google Play links with the app the visitor came from, so each channel is counted on its own.
+(function(){var s=(navigator.userAgent||'')+' '+document.referrer;
+var src=/Instagram/i.test(s)?'instagram':/FBAN|FBAV|FB_IAB|facebook\.com/i.test(s)?'facebook':/musical_ly|BytedanceWebview|TikTok/i.test(s)?'tiktok':/youtube\.com/i.test(s)?'youtube':null;
+if(src)document.querySelectorAll('a.android').forEach(function(a){a.href=a.href.replace('utm_source%3Dwebsite%26utm_medium%3Dlanding','utm_source%3D'+src+'%26utm_medium%3Dbio');});})();
 // Show the store for the visitor's phone first and make it the main button.
 (function(){var ua=navigator.userAgent||'';var ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document);var android=/Android/.test(ua);
 var want=ios?'ios':android?'android':null;if(!want)return;document.querySelectorAll('.btns').forEach(function(b){var a=b.querySelector('a.'+want);if(a){a.classList.add('main');b.insertBefore(a,b.firstChild);}});})();
