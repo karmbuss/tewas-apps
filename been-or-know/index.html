@@ -40,7 +40,7 @@ nav button[aria-current=true]{color:#fff;box-shadow:inset 0 4px var(--been)}
 .map path{stroke:var(--sea);stroke-width:.7;vector-effect:non-scaling-stroke;fill:var(--land)}
 .map circle{fill:var(--land);stroke:var(--ink);stroke-width:1.2;vector-effect:non-scaling-stroke}.map .far circle:not(.b):not(.k):not(.x){display:none}
 .map path.rest{fill:#b9c9bd}
-.map .b{fill:var(--been)}.map .k{fill:var(--know)}.map .x{fill:var(--both)}.map path.hit{stroke:var(--ink);stroke-width:2}
+.map .b{fill:var(--been)}.map .k{fill:var(--know)}.map .x{fill:var(--both)}.map path[data-t]:not(.b):not(.k):not(.x){fill:#b9c9bd}.map path.hit{stroke:var(--ink);stroke-width:2}
 .zoom{position:absolute;right:12px;bottom:12px;display:grid;gap:8px}.zoom button{width:48px;padding:0;font-size:24px}
 .tag{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:var(--ink);border-radius:10px;padding:7px 14px;font-weight:700;pointer-events:none;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
 .tag:empty{display:none}
@@ -90,7 +90,7 @@ a{color:#fff}button:disabled{opacity:.5}
 <script src="data.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i),C=DATA.c,by=Object.fromEntries([...C,...DATA.us].map(c=>[c.i,c])),esc=s=>String(s).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt()+';');
+const $=i=>document.getElementById(i),C=DATA.c,TR=DATA.tr,W=[...C,...TR],by=Object.fromEntries([...W,...DATA.us].map(c=>[c.i,c])),esc=s=>String(s).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt()+';');
 let st={been:[],know:[],day:{},friend:'',view:'b'};
 try{Object.assign(st,JSON.parse(localStorage.getItem('beenknow')||'{}'))}catch{}
 let world=true,M;
@@ -99,16 +99,17 @@ const has=(k,i)=>st[k].includes(i),mark=i=>has('been',i)?(has('know',i)?'x':'b')
 const cls=i=>{const m=mark(i),w=world?st.view:'b';return w=='x'?m:w=='b'?(m=='b'||m=='x'?'b':''):(m=='k'||m=='x'?'k':'')};
 const learn=i=>{if(!has('know',i)){st.know.push(i);save()}};
 const rnd=n=>Math.floor(Math.random()*n),shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=rnd(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
-const count=()=>{const w=C.map(c=>c.i);return{b:w.filter(i=>has('been',i)).length,k:w.filter(i=>has('know',i)).length,x:w.filter(i=>has('been',i)&&has('know',i)).length,u:st.been.filter(i=>i.startsWith('US-')).length}};
+const terr=n=>n+(n==1?' territory':' territories');
+const count=()=>{const w=C.map(c=>c.i);return{b:w.filter(i=>has('been',i)).length,k:w.filter(i=>has('know',i)).length,x:w.filter(i=>has('been',i)&&has('know',i)).length,u:st.been.filter(i=>i.startsWith('US-')).length,t:TR.filter(c=>has('been',c.i)).length}};
 
 // smaa land faar en prikk, saa de synes og kan treffes
 const bb=d=>{const n=d.match(/-?[\d.]+/g).map(Number),x=n.filter((_,i)=>!(i%2)),y=n.filter((_,i)=>i%2);return Math.max(Math.max(...x)-Math.min(...x),Math.max(...y)-Math.min(...y))};
-const DOT=new Set(C.filter(c=>bb(c.d.split('Z')[0])<2.6).map(c=>c.i));
+const DOT=new Set(W.filter(c=>!c.d||bb(c.d.split('Z')[0])<2.6).map(c=>c.i));
 // ---- kart med panorering, zoom og trykk ----
 function Map_(el,list,rest,onTap,color){
-  el.insertAdjacentHTML('afterbegin',`<svg><g>${rest?`<path class="rest" d="${rest}"/>`:''}${list.map(c=>`<path data-i="${c.i}" d="${c.d}"/>`).join('')}</g><g class="dots">${list.filter(c=>DOT.has(c.i)).map(c=>`<circle data-i="${c.i}" cx="${c.x}" cy="${c.y}"/>`).join('')}</g><g class="over"></g></svg>`);
+  el.insertAdjacentHTML('afterbegin',`<svg><g>${rest?`<path class="rest" d="${rest}"/>`:''}${list.map(c=>`<path data-i="${c.i}"${c.tr?' data-t="1"':''} d="${c.d}"/>`).join('')}</g><g class="dots">${list.filter(c=>DOT.has(c.i)).map(c=>`<circle data-i="${c.i}" cx="${c.x}" cy="${c.y}"/>`).join('')}</g><g class="over"></g></svg>`);
   const svg=el.querySelector('svg'),v={x:0,y:0,w:1000};let r;
-  const min=9,dots=[...svg.querySelectorAll('circle[data-i]')],X0=list==C?90:0,X1=list==C?960:1000,FW=X1-X0,ratio=()=>{r=svg.getBoundingClientRect();return r.height/(r.width||1)};
+  const min=9,dots=[...svg.querySelectorAll('circle[data-i]')],X0=list!=DATA.us?90:0,X1=list!=DATA.us?960:1000,FW=X1-X0,ratio=()=>{r=svg.getBoundingClientRect();return r.height/(r.width||1)};
   const put=()=>{const h=v.w*ratio();svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${h}`);const u=v.w/(r.width||1),far=v.w>330;svg.classList.toggle('far',far);for(const c of dots)c.setAttribute('r',(far?3.5:v.w>90?5:7)*u)};
   const clamp=()=>{const q=ratio(),full=Math.max(FW,490/q);v.w=Math.min(full,Math.max(min,v.w));const h=v.w*q;v.x=v.w>=FW?(X0+X1)/2-v.w/2:Math.min(X1-v.w,Math.max(X0,v.x));v.y=h>=490?243-h/2:Math.min(490-h,Math.max(0,v.y))};
   const fit=()=>{const q=ratio();v.w=FW;v.x=X0;v.y=0;clamp();put()};
@@ -134,21 +135,21 @@ function Map_(el,list,rest,onTap,color){
 
 // ---- Mitt kart ----
 const keys=()=>{const n=count();$('title').textContent=world?'My world':'My USA';$('usa').textContent=world?'USA':'World';$('lst').textContent=world?'Country list':'State list';$('find').placeholder=world?"Add country":"Add state";
-  $('keys').innerHTML=world?[['b',n.b+' been'],['k',n.k+' know'],['x','Show both']].map(([v,t])=>`<button data-v="${v}" class="${st.view==v?v:''}" aria-pressed="${st.view==v}">${t}</button>`).join(''):`<button class="b">${n.u} of 50 been</button>`};
+  $('keys').innerHTML=world?[['b',n.b+(n.t?' + '+n.t:'')+' been'],['k',n.k+' know'],['x','Show both']].map(([v,t])=>`<button data-v="${v}" class="${st.view==v?v:''}" aria-pressed="${st.view==v}">${t}</button>`).join(''):`<button class="b">${n.u} of 50 been</button>`};
 $('keys').onclick=e=>{const v=e.target.dataset.v;if(v){st.view=v;save();M.paint();keys();$('tag').textContent=v=='x'?'Red: been there and know it':''}};
-function build(){$('map').querySelector('svg')?.remove();const L=world?C:DATA.us;M=Map_($('map'),L,world?DATA.rest:'',i=>i&&toggle(i));$('names').innerHTML=L.map(c=>`<option value="${esc(c.n)}">`).join('');$('tag').textContent=st.been.length?'':'Tap a country you have visited';keys()}
+function build(){$('map').querySelector('svg')?.remove();const L=world?W:DATA.us;M=Map_($('map'),L,world?DATA.rest:'',i=>i&&toggle(i));$('names').innerHTML=L.map(c=>`<option value="${esc(c.n)}">`).join('');$('tag').textContent=st.been.length?'':'Tap a country you have visited';keys()}
 function toggle(i){const on=!has('been',i);st.been=on?[...st.been,i]:st.been.filter(x=>x!=i);save();M.paint();M.hit(i);if(st.view=='k')st.view='b';save();M.paint();keys();$('tag').textContent=by[i].n+(on?': been there':': removed')}
 $('zi').onclick=()=>M.zoom(1/2.2);$('zo').onclick=()=>M.zoom(2.2);
 $('usa').onclick=()=>{world=!world;build()};
-$('find').addEventListener('input',e=>{const c=(world?C:DATA.us).find(c=>c.n.toLowerCase()==e.target.value.trim().toLowerCase());if(c){if(!has('been',c.i))toggle(c.i);M.go(c.x,c.y,DOT.has(c.i)?60:320);M.hit(c.i);e.target.value='';e.target.blur()}});
+$('find').addEventListener('input',e=>{const c=(world?W:DATA.us).find(c=>c.n.toLowerCase()==e.target.value.trim().toLowerCase());if(c){if(!has('been',c.i))toggle(c.i);M.go(c.x,c.y,DOT.has(c.i)?60:320);M.hit(c.i);e.target.value='';e.target.blur()}});
 $('share').onclick=()=>{const n=count(),k=document.createElement('canvas');k.width=1080;k.height=1080;const g=k.getContext('2d');const F=(s,w=900)=>g.font=`${w} ${s}px Overpass,sans-serif`;
   g.fillStyle='#17627d';g.fillRect(0,0,1080,1080);g.fillStyle='#fff';F(76);g.fillText(world?(st.view=='k'?`I know ${n.k} countries`:"I've been to "+n.b+(n.b==1?' country':' countries')):`I've been to ${n.u} US states`,50,130);
-  F(50,700);g.fillStyle='#ffd9a0';if(world&&st.view=='x')g.fillText(`and I know ${n.k} by heart`,50,200);
+  F(50,700);g.fillStyle='#ffd9a0';if(world){const t=[n.t&&st.view!='k'?'+ '+terr(n.t):'',st.view=='x'?`and I know ${n.k} by heart`:''].filter(Boolean).join(', ');if(t)g.fillText(t,50,200)}
   g.save();g.translate(20,world?270:240);g.scale(1.04,1.04);const col={b:'#ff9d1c',k:'#7a4fc4',x:'#d92b4b','':'#f4ead0'};g.strokeStyle='#17627d';g.lineWidth=.6;
-  if(world){g.fillStyle='#b9c9bd';g.fill(new Path2D(DATA.rest))}for(const c of world?C:DATA.us){const p=new Path2D(c.d);g.fillStyle=col[cls(c.i)];g.fill(p,'evenodd');g.stroke(p)}if(world)for(const c of C)if(DOT.has(c.i)&&cls(c.i)){g.beginPath();g.arc(c.x,c.y,4,0,7);g.fillStyle=col[cls(c.i)];g.fill();g.strokeStyle='#122b35';g.stroke()}g.restore();
+  if(world){g.fillStyle='#b9c9bd';g.fill(new Path2D(DATA.rest))}for(const c of world?W:DATA.us){if(!c.d||c.tr&&!cls(c.i))continue;const p=new Path2D(c.d);g.fillStyle=col[cls(c.i)];g.fill(p,'evenodd');g.stroke(p)}if(world)for(const c of W)if(DOT.has(c.i)&&cls(c.i)){g.beginPath();g.arc(c.x,c.y,4,0,7);g.fillStyle=col[cls(c.i)];g.fill();g.strokeStyle='#122b35';g.stroke()}g.restore();
   let x=50;const chip=(t,c,f)=>{F(38,700);const w=g.measureText(t).width+44;g.fillStyle=c;g.beginPath();g.roundRect(x,835,w,66,16);g.fill();g.fillStyle=f;g.fillText(t,x+22,881);x+=w+16};
   if(world&&st.view=='x'){chip(n.b+' been','#ff9d1c','#122b35');chip(n.k+' know','#7a4fc4','#fff');chip(n.x+' both','#d92b4b','#fff')}
-  g.fillStyle='#fff';F(56);g.fillText('Can you beat my map?',50,1000);$('pic').src=k.toDataURL('image/png');$('snd').onclick=async()=>{const t=world&&st.view!='k'?`I've been to ${n.b} countries. Can you beat my map?`:'Can you beat my map?',u=link();const bl=await new Promise(o=>k.toBlob(o,'image/png')),f=new File([bl],'my-map.png',{type:'image/png'});
+  g.fillStyle='#fff';F(56);g.fillText('Can you beat my map?',50,1000);$('pic').src=k.toDataURL('image/png');$('snd').onclick=async()=>{const t=world&&st.view!='k'?`I've been to ${n.b} countries${n.t?' + '+terr(n.t):''}. Can you beat my map?`:'Can you beat my map?',u=link();const bl=await new Promise(o=>k.toBlob(o,'image/png')),f=new File([bl],'my-map.png',{type:'image/png'});
    const full={files:[f],text:t+' '+u};try{if(navigator.canShare?.(full))await navigator.share(full);else if(navigator.share)await navigator.share({text:t,url:u});else{await navigator.clipboard.writeText(t+' '+u);$('hint').textContent='Link copied. Paste it wherever you like.'}}catch(e){if(e.name!='AbortError')$('hint').textContent='Copy this link: '+u}};
   $('hint').textContent='Press and hold the picture to save it.';$('dlg').showModal()};
 $('cls').onclick=()=>$('dlg').close();
@@ -201,24 +202,25 @@ const dist=(a,b)=>{const p=a[1]*R,q=b[1]*R,h=Math.sin((q-p)/2)**2+Math.cos(p)*Ma
 
 // ---- Sammen ---- (kode: to bokstaver per land)
 const link=()=>location.origin+location.pathname+(code()?'#f='+code():'');
-const code=()=>C.filter(c=>has('been',c.i)).map(c=>c.i).join('')||'';
+const code=()=>W.filter(c=>has('been',c.i)).map(c=>c.i).join('')||'';
 const parse=t=>{const a=(t.split('#f=').pop().toUpperCase().replace(/[^A-Z]/g,'').match(/../g)||[]);return new Set(a.filter(i=>by[i]))};
 const SAMPLE='NOSEDKDEFRESITGRTRTHUSMXISGBPT';
 let T_;
-function us(){const s=$('s-us'),f=parse(st.friend),B=new Set(C.filter(c=>has('been',c.i)).map(c=>c.i)),all=new Set([...B,...f]),both=[...B].filter(i=>f.has(i)).length;
- s.innerHTML=`<h2>${f.size&&!B.size?`Your friend has been to ${f.size} countries`:f.size?`Together you've been to ${all.size} countries`:'Lay two maps on top of each other'}</h2>
+function us(){const s=$('s-us'),F=parse(st.friend),land=i=>!by[i].tr,f=new Set([...F].filter(land)),BW=new Set(W.filter(c=>has('been',c.i)).map(c=>c.i)),B=new Set([...BW].filter(land)),TT=new Set([...F,...BW].filter(i=>!land(i))).size,all=new Set([...B,...f]),both=[...B].filter(i=>f.has(i)).length;
+ s.innerHTML=`<h2>${f.size&&!B.size?`Your friend has been to ${f.size} countries${TT?" + "+terr(TT):""}`:f.size?`Together you've been to ${all.size} countries${TT?' + '+terr(TT):''}`:'Lay two maps on top of each other'}</h2>
  <div class="tog"><div class="b"><b>${B.size-both}</b>only you</div><div class="x"><b>${both}</b>both of you</div><div class="k"><b>${f.size-both}</b>only your friend</div></div>
  <div class="map tmap" id="tm"></div>
  ${f.size?`<p>Neither of you has been to ${197-all.size} countries. How about <b>${esc(shuf(C.filter(c=>!all.has(c.i)&&c.f))[0]?.n||'the Moon')}</b> next?</p>`:''}
  <div class="row"><button id="cp" class="go"${code()?'':' disabled'}>Send my map to a friend</button></div><p id="cs">${code()?'Your friend opens the link and sees both maps together.':'Mark a few countries on your map first.'}</p>
  <label for="fr">Got a link from a friend? Paste it here</label><input id="fr" value="${esc(st.friend)}" placeholder="Friend's link" autocomplete="off">
  <div class="row"><button id="ok">Combine maps</button><button id="own">It's my own map</button><button id="smp">Try a sample friend</button></div>`;
- T_=Map_($('tm'),C,DATA.rest,()=>{},i=>B.has(i)?(f.has(i)?'x':'b'):f.has(i)?'k':'');T_.go(500,243,1000);
- $('ok').onclick=()=>{st.friend=$('fr').value;save();us()};$('own').onclick=()=>{const a=parse($('fr').value);if(!a.size)return;st.been=[...new Set([...st.been,...a])];st.friend='';save();show('map');$('tag').textContent=a.size+' countries added'};$('smp').onclick=()=>{st.friend=SAMPLE;save();us()};
+ T_=Map_($('tm'),W,DATA.rest,()=>{},i=>BW.has(i)?(F.has(i)?'x':'b'):F.has(i)?'k':'');T_.go(500,243,1000);
+ $('ok').onclick=()=>{st.friend=$('fr').value;save();us()};$('own').onclick=()=>{const a=parse($('fr').value);if(!a.size)return;st.been=[...new Set([...st.been,...a])];st.friend='';save();show('map');$('tag').textContent=a.size+' places added'};$('smp').onclick=()=>{st.friend=SAMPLE;save();us()};
  $('cp').onclick=async()=>{const u=link();try{if(navigator.share)await navigator.share({text:'Lay your map on top of mine',url:u});else{await navigator.clipboard.writeText(u);$('cs').textContent='Link copied. Paste it in a message to your friend.'}}catch(e){if(e.name!='AbortError')$('cs').textContent='Copy this link: '+u}}}
-function list(){const s=$('s-list'),L=world?C:DATA.us,G=world?[['Easy to forget',TINY.map(i=>by[i])],...['Europe','Asia','Africa','North America','South America','Oceania'].map(k=>[k,C.filter(c=>!TINY.includes(c.i)&&(c.k==k||k=='Oceania'&&!/Europe|Asia|Africa|America/.test(c.k)))])]:[['States',L]];
+const TINY='VA MC SM LI AD LU MT CY SG BN BH MV MU SC BB AG KN LC VC GD DM'.split(' ');
+function list(){const s=$('s-list'),L=world?C:DATA.us,G=world?[['Easy to forget',TINY.map(i=>by[i])],['Bonus: territories',TR],...['Europe','Asia','Africa','North America','South America','Oceania'].map(k=>[k,C.filter(c=>!TINY.includes(c.i)&&(c.k==k||k=='Oceania'&&!/Europe|Asia|Africa|America/.test(c.k)))])]:[['States',L]];
  s.innerHTML=`<button id="bk" class="go">Back to the map</button><h2 id="lc"></h2>`+G.map(([k,a])=>`<h2>${k}</h2><div class="ck">${[...a].sort((x,y)=>x.n.localeCompare(y.n)).map(c=>`<button data-c="${c.i}" aria-pressed="${has('been',c.i)}">${esc(c.n)}</button>`).join('')}</div>`).join('');
- const n=()=>{const q=count();$('lc').textContent=world?`${q.b} of 197 countries`:`${q.u} of 50 states`};n();
+ const n=()=>{const q=count();$('lc').textContent=world?`${q.b} of 197 countries${q.t?' + '+terr(q.t):''}`:`${q.u} of 50 states`};n();
  s.onclick=e=>{const i=e.target.dataset.c;if(e.target.id=='bk')return show('map');if(!i)return;toggle(i);e.target.setAttribute('aria-pressed',has('been',i));n()}}
 $('lst').onclick=()=>show('list');
 function show(t){document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('on',s.id=='s-'+t));document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t==(t=='game'?'play':t=='list'?'map':t)));
