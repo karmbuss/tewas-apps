@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Been or know</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Colour the countries you have visited, win more in the quiz, and lay your map on top of a friend's. Free, no sign-up.">
+<meta property="og:title" content="How many countries have you been to?"><meta property="og:description" content="Colour your map, guess the upside-down country of the day and compare with a friend. Free, no sign-up.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://karmbuss.github.io/tewas-apps/been-or-know/"><meta property="og:image" content="https://karmbuss.github.io/tewas-apps/been-or-know/share.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#17627d">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<style>
+@font-face{font-family:Overpass;font-weight:500;font-display:swap;src:url(overpass-latin-500-normal.woff2) format('woff2');unicode-range:U+0-FF,U+2000-206F,U+2212}
+@font-face{font-family:Overpass;font-weight:500;font-display:swap;src:url(overpass-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+100-24F,U+1E00-1EFF}
+@font-face{font-family:Overpass;font-weight:700;font-display:swap;src:url(overpass-latin-700-normal.woff2) format('woff2');unicode-range:U+0-FF,U+2000-206F,U+2212}
+@font-face{font-family:Overpass;font-weight:700;font-display:swap;src:url(overpass-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+100-24F,U+1E00-1EFF}
+@font-face{font-family:Overpass;font-weight:900;font-display:swap;src:url(overpass-latin-900-normal.woff2) format('woff2');unicode-range:U+0-FF,U+2000-206F,U+2212}
+@font-face{font-family:Overpass;font-weight:900;font-display:swap;src:url(overpass-latin-ext-900-normal.woff2) format('woff2');unicode-range:U+100-24F,U+1E00-1EFF}
+:root{color-scheme:light;--sea:#17627d;--deep:#0e4559;--land:#f4ead0;--ink:#122b35;--been:#ff9d1c;--know:#7a4fc4;--both:#d92b4b;--paper:#fffaf0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sea);color:#fff;font:500 17px/1.45 Overpass,"Trebuchet MS",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,p{margin:0}h1{font-weight:900;font-size:32px;line-height:1.05}h2{font-weight:900;font-size:28px;line-height:1.1}
+button,input{font:inherit;color:inherit}
+button{border:0;border-radius:12px;min-height:48px;padding:8px 16px;background:var(--paper);color:var(--ink);font-weight:700;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.go{background:var(--been)}
+input{width:100%;min-height:48px;border:0;border-radius:12px;padding:8px 14px;background:var(--paper);color:var(--ink);font-size:16px}
+main{flex:1;position:relative;overflow:hidden}
+section{position:absolute;inset:0;display:none;flex-direction:column}
+section.on{display:flex}
+.pad{padding:18px 16px;gap:14px;overflow-y:auto}
+.pad>*{width:100%;max-width:620px;margin-inline:auto;flex:none}
+nav{display:grid;grid-template-columns:repeat(3,1fr);background:var(--deep)}
+nav button{background:none;color:#cfe4ea;border-radius:0;min-height:58px}
+nav button[aria-current=true]{color:#fff;box-shadow:inset 0 4px var(--been)}
+.head{padding:14px 16px 10px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;justify-content:space-between}
+.keys{flex:1 0 100%;display:flex;gap:8px;flex-wrap:wrap}
+.keys button{min-height:44px;padding:5px 13px;background:var(--deep);color:#cfe4ea}
+.keys button.b,.b{background:var(--been);color:var(--ink)}.keys button.k,.k{background:var(--know);color:#fff}.keys button.x,.x{background:var(--both);color:#fff}
+.map{flex:1;position:relative;touch-action:none;cursor:grab}
+.map svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.map path{stroke:var(--sea);stroke-width:.7;vector-effect:non-scaling-stroke;fill:var(--land)}
+.map circle{fill:var(--land);stroke:var(--ink);stroke-width:1.2;vector-effect:non-scaling-stroke}.map .far circle:not(.b):not(.k):not(.x){display:none}
+.map path.rest{fill:#b9c9bd}
+.map .b{fill:var(--been)}.map .k{fill:var(--know)}.map .x{fill:var(--both)}.map path.hit{stroke:var(--ink);stroke-width:2}
+.zoom{position:absolute;right:12px;bottom:12px;display:grid;gap:8px}.zoom button{width:48px;padding:0;font-size:24px}
+.tag{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:var(--ink);border-radius:10px;padding:7px 14px;font-weight:700;pointer-events:none;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+.tag:empty{display:none}
+.bar{padding:10px 16px 12px;display:grid;grid-template-columns:1fr auto auto;gap:8px;background:var(--deep)}
+.modes{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.modes button{text-align:left;padding:16px;display:block}
+.modes b{display:block;font-size:21px;font-weight:900;line-height:1.15}.modes small{font-size:15px;font-weight:500}
+.modes .today{grid-column:1/-1;background:var(--been);display:grid;grid-template-columns:1fr 104px;align-items:center;gap:12px}
+.today svg,.shape svg{display:block;width:100%;height:100%}
+.shape{height:min(34vh,330px)}
+.shape svg{overflow:visible}.shape path{fill:var(--land)}
+.shape g{transition:transform .8s}
+@media(prefers-reduced-motion:reduce){.shape g{transition:none}}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts button{min-height:56px;line-height:1.15}
+.opts .ok{background:#2f9e62;color:#fff}.opts .no{background:var(--deep);color:#9dbac4;text-decoration:line-through}
+.msg{min-height:52px;font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.q{padding:12px 16px;background:var(--deep);display:grid;gap:6px;flex:none}
+.q button{justify-self:start}
+.big{font-size:44px;font-weight:900;line-height:1}
+.tog{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.tog div{border-radius:12px;padding:12px 6px}
+.tog b{display:block;font-size:32px;font-weight:900;line-height:1}
+.pad .tmap{height:210px;flex:none}
+dialog{border:0;border-radius:16px;padding:16px;background:var(--paper);color:var(--ink);width:min(440px,94vw);max-height:94vh}
+dialog::backdrop{background:#0b2a36d9}dialog img{width:100%;display:block;border-radius:10px;margin-bottom:12px}
+dialog button{background:var(--deep);color:#fff;width:100%;margin-top:10px}
+code{display:block;background:var(--paper);color:var(--ink);border-radius:12px;padding:12px;overflow-wrap:anywhere;font-size:15px}
+#lst{min-height:44px;background:var(--deep);color:#fff}
+.ck{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:8px}
+.ck button{text-align:left;line-height:1.15;background:var(--deep);color:#fff}.ck button[aria-pressed=true]{background:var(--been);color:var(--ink)}
+a{color:#fff}button:disabled{opacity:.5}
+</style></head><body>
+<main>
+<section id="s-map">
+  <div class="head"><h1 id="title">My world</h1><button id="lst">Country list</button><div class="keys" id="keys"></div></div>
+  <div class="map" id="map"><div class="tag" id="tag"></div><div class="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button></div></div>
+  <div class="bar"><input id="find" list="names" placeholder="Add country" autocomplete="off"><datalist id="names"></datalist><button id="usa">USA</button><button id="share" class="go">Share</button></div>
+</section>
+<section id="s-play" class="pad"></section>
+<section id="s-game"></section>
+<section id="s-us" class="pad"></section>
+<section id="s-list" class="pad"></section>
+</main>
+<nav><button data-t="map">My map</button><button data-t="play">Play</button><button data-t="us">Together</button></nav>
+<dialog id="dlg"><img id="pic" alt="Your map as a picture"><p id="hint">Press and hold the picture to save it.</p><button id="snd">Share picture and link</button><button id="cls">Close</button></dialog>
+<script src="data.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),C=DATA.c,by=Object.fromEntries([...C,...DATA.us].map(c=>[c.i,c])),esc=s=>String(s).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt()+';');
+let st={been:[],know:[],day:{},friend:'',view:'b'};
+try{Object.assign(st,JSON.parse(localStorage.getItem('beenknow')||'{}'))}catch{}
+let world=true,M;
+const save=()=>{try{localStorage.setItem('beenknow',JSON.stringify(st))}catch{}};
+const has=(k,i)=>st[k].includes(i),mark=i=>has('been',i)?(has('know',i)?'x':'b'):has('know',i)?'k':'';
+const cls=i=>{const m=mark(i),w=world?st.view:'b';return w=='x'?m:w=='b'?(m=='b'||m=='x'?'b':''):(m=='k'||m=='x'?'k':'')};
+const learn=i=>{if(!has('know',i)){st.know.push(i);save()}};
+const rnd=n=>Math.floor(Math.random()*n),shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=rnd(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+const count=()=>{const w=C.map(c=>c.i);return{b:w.filter(i=>has('been',i)).length,k:w.filter(i=>has('know',i)).length,x:w.filter(i=>has('been',i)&&has('know',i)).length,u:st.been.filter(i=>i.startsWith('US-')).length}};
+
+// smaa land faar en prikk, saa de synes og kan treffes
+const bb=d=>{const n=d.match(/-?[\d.]+/g).map(Number),x=n.filter((_,i)=>!(i%2)),y=n.filter((_,i)=>i%2);return Math.max(Math.max(...x)-Math.min(...x),Math.max(...y)-Math.min(...y))};
+const DOT=new Set(C.filter(c=>bb(c.d.split('Z')[0])<2.6).map(c=>c.i));
+// ---- kart med panorering, zoom og trykk ----
+function Map_(el,list,rest,onTap,color){
+  el.insertAdjacentHTML('afterbegin',`<svg><g>${rest?`<path class="rest" d="${rest}"/>`:''}${list.map(c=>`<path data-i="${c.i}" d="${c.d}"/>`).join('')}</g><g class="dots">${list.filter(c=>DOT.has(c.i)).map(c=>`<circle data-i="${c.i}" cx="${c.x}" cy="${c.y}"/>`).join('')}</g><g class="over"></g></svg>`);
+  const svg=el.querySelector('svg'),v={x:0,y:0,w:1000};let r;
+  const min=9,dots=[...svg.querySelectorAll('circle[data-i]')],X0=list==C?90:0,X1=list==C?960:1000,FW=X1-X0,ratio=()=>{r=svg.getBoundingClientRect();return r.height/(r.width||1)};
+  const put=()=>{const h=v.w*ratio();svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${h}`);const u=v.w/(r.width||1),far=v.w>330;svg.classList.toggle('far',far);for(const c of dots)c.setAttribute('r',(far?3.5:v.w>90?5:7)*u)};
+  const clamp=()=>{const q=ratio(),full=Math.max(FW,490/q);v.w=Math.min(full,Math.max(min,v.w));const h=v.w*q;v.x=v.w>=FW?(X0+X1)/2-v.w/2:Math.min(X1-v.w,Math.max(X0,v.x));v.y=h>=490?243-h/2:Math.min(490-h,Math.max(0,v.y))};
+  const fit=()=>{const q=ratio();v.w=FW;v.x=X0;v.y=0;clamp();put()};
+  const pt=(X,Y)=>[v.x+(X-r.left)/r.width*v.w,v.y+(Y-r.top)/r.width*v.w];
+  const zoom=(f,X,Y)=>{ratio();X??=r.left+r.width/2;Y??=r.top+r.height/2;const[a,b]=pt(X,Y);v.w=v.w*f;clamp();v.x=a-(X-r.left)/r.width*v.w;v.y=b-(Y-r.top)/r.width*v.w;clamp();put()};
+  const P=new Map();let moved=0,was=0;
+  svg.addEventListener('pointerdown',e=>{ratio();if(!P.size)moved=0;P.set(e.pointerId,[e.clientX,e.clientY]);svg.setPointerCapture(e.pointerId);if(P.size>1)moved=99;was=0});
+  svg.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];moved+=Math.hypot(dx,dy);P.set(e.pointerId,[e.clientX,e.clientY]);
+    if(P.size==1){if(moved>8){v.x-=dx/r.width*v.w;v.y-=dy/r.width*v.w;clamp();put()}}
+    else{const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(was)zoom(was/d,(a[0]+b[0])/2,(a[1]+b[1])/2);was=d}});
+  const up=e=>{const p=P.get(e.pointerId);if(!p)return;P.delete(e.pointerId);was=0;if(e.type=='pointerup'&&moved<=8&&!P.size){
+    const[x,y]=pt(...p);let i=document.elementsFromPoint(...p).find(n=>n.dataset&&n.dataset.i&&svg.contains(n))?.dataset.i;
+    // smaa land: naermeste punkt innen 18 px
+    const lim=18/r.width*v.w;let best=lim;for(const c of list)if(DOT.has(c.i)){const d=Math.hypot(c.x-x,c.y-y);if(d<best){best=d;if(!i||d<lim/3)i=c.i}}
+    onTap(i,x,y)}};
+  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  svg.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?1.2:1/1.2,e.clientX,e.clientY)},{passive:false});
+  const paint=()=>svg.querySelectorAll('[data-i]').forEach(p=>p.setAttribute('class',(color||cls)(p.dataset.i)));
+  const ro=new ResizeObserver(()=>{clamp();put()});ro.observe(svg);
+  paint();fit();
+  return{paint,fit,zoom,svg,over:svg.querySelector('.over'),view:v,go(x,y,w){v.w=w;clamp();v.x=x-v.w/2;v.y=y-v.w*ratio()/2;clamp();put()},hit(i){svg.querySelectorAll('.hit').forEach(p=>p.classList.remove('hit'));const p=svg.querySelector(`[data-i="${i}"]`);if(p){p.classList.add('hit');p.parentNode.append(p)}}};
+}
+
+// ---- Mitt kart ----
+const keys=()=>{const n=count();$('title').textContent=world?'My world':'My USA';$('usa').textContent=world?'USA':'World';$('lst').textContent=world?'Country list':'State list';$('find').placeholder=world?"Add country":"Add state";
+  $('keys').innerHTML=world?[['b',n.b+' been'],['k',n.k+' know'],['x','Show both']].map(([v,t])=>`<button data-v="${v}" class="${st.view==v?v:''}" aria-pressed="${st.view==v}">${t}</button>`).join(''):`<button class="b">${n.u} of 50 been</button>`};
+$('keys').onclick=e=>{const v=e.target.dataset.v;if(v){st.view=v;save();M.paint();keys();$('tag').textContent=v=='x'?'Red: been there and know it':''}};
+function build(){$('map').querySelector('svg')?.remove();const L=world?C:DATA.us;M=Map_($('map'),L,world?DATA.rest:'',i=>i&&toggle(i));$('names').innerHTML=L.map(c=>`<option value="${esc(c.n)}">`).join('');$('tag').textContent=st.been.length?'':'Tap a country you have visited';keys()}
+function toggle(i){const on=!has('been',i);st.been=on?[...st.been,i]:st.been.filter(x=>x!=i);save();M.paint();M.hit(i);if(st.view=='k')st.view='b';save();M.paint();keys();$('tag').textContent=by[i].n+(on?': been there':': removed')}
+$('zi').onclick=()=>M.zoom(1/2.2);$('zo').onclick=()=>M.zoom(2.2);
+$('usa').onclick=()=>{world=!world;build()};
+$('find').addEventListener('input',e=>{const c=(world?C:DATA.us).find(c=>c.n.toLowerCase()==e.target.value.trim().toLowerCase());if(c){if(!has('been',c.i))toggle(c.i);M.go(c.x,c.y,DOT.has(c.i)?60:320);M.hit(c.i);e.target.value='';e.target.blur()}});
+$('share').onclick=()=>{const n=count(),k=document.createElement('canvas');k.width=1080;k.height=1080;const g=k.getContext('2d');const F=(s,w=900)=>g.font=`${w} ${s}px Overpass,sans-serif`;
+  g.fillStyle='#17627d';g.fillRect(0,0,1080,1080);g.fillStyle='#fff';F(76);g.fillText(world?(st.view=='k'?`I know ${n.k} countries`:"I've been to "+n.b+(n.b==1?' country':' countries')):`I've been to ${n.u} US states`,50,130);
+  F(50,700);g.fillStyle='#ffd9a0';if(world&&st.view=='x')g.fillText(`and I know ${n.k} by heart`,50,200);
+  g.save();g.translate(20,world?270:240);g.scale(1.04,1.04);const col={b:'#ff9d1c',k:'#7a4fc4',x:'#d92b4b','':'#f4ead0'};g.strokeStyle='#17627d';g.lineWidth=.6;
+  if(world){g.fillStyle='#b9c9bd';g.fill(new Path2D(DATA.rest))}for(const c of world?C:DATA.us){const p=new Path2D(c.d);g.fillStyle=col[cls(c.i)];g.fill(p,'evenodd');g.stroke(p)}if(world)for(const c of C)if(DOT.has(c.i)&&cls(c.i)){g.beginPath();g.arc(c.x,c.y,4,0,7);g.fillStyle=col[cls(c.i)];g.fill();g.strokeStyle='#122b35';g.stroke()}g.restore();
+  let x=50;const chip=(t,c,f)=>{F(38,700);const w=g.measureText(t).width+44;g.fillStyle=c;g.beginPath();g.roundRect(x,835,w,66,16);g.fill();g.fillStyle=f;g.fillText(t,x+22,881);x+=w+16};
+  if(world&&st.view=='x'){chip(n.b+' been','#ff9d1c','#122b35');chip(n.k+' know','#7a4fc4','#fff');chip(n.x+' both','#d92b4b','#fff')}
+  g.fillStyle='#fff';F(56);g.fillText('Can you beat my map?',50,1000);$('pic').src=k.toDataURL('image/png');$('snd').onclick=async()=>{const t=world&&st.view!='k'?`I've been to ${n.b} countries. Can you beat my map?`:'Can you beat my map?',u=link();const bl=await new Promise(o=>k.toBlob(o,'image/png')),f=new File([bl],'my-map.png',{type:'image/png'});
+   const full={files:[f],text:t+' '+u};try{if(navigator.canShare?.(full))await navigator.share(full);else if(navigator.share)await navigator.share({text:t,url:u});else{await navigator.clipboard.writeText(t+' '+u);$('hint').textContent='Link copied. Paste it wherever you like.'}}catch(e){if(e.name!='AbortError')$('hint').textContent='Copy this link: '+u}};
+  $('hint').textContent='Press and hold the picture to save it.';$('dlg').showModal()};
+$('cls').onclick=()=>$('dlg').close();
+
+// ---- Spill ----
+const F_=C.filter(c=>c.f),shape=(c,a)=>`<svg viewBox="-100 -100 200 200"><g style="transform:rotate(${a}deg)"><path d="${c.f}"/></g></svg>`;
+const now=new Date(),day=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5),dayNo=day-Math.floor(Date.UTC(2026,11,26)/864e5);
+const today=F_[(day*37+11)%F_.length];
+const near=(c,L,n)=>[...shuf(L.filter(o=>o!=c&&o.k==c.k)),...shuf(L.filter(o=>o!=c&&o.k!=c.k))].slice(0,n);
+function play(){const d=st.day[day];$('s-play').innerHTML=`<h2>Win countries you haven't been to</h2><div class="modes">
+ <button class="today" data-m="day"><span><b>Today's flipped country</b><small>${d==null?'Upside down. Four tries.':d<0?'Not solved today. New one tomorrow.':'Solved in '+d+(d==1?' try':' tries')+'. New one tomorrow.'}</small></span>${shape(today,180).replace('<path','<path fill="#122b35"')}</button>
+ <button data-m="cap"><b>Capitals</b><small>Both ways: country to capital, capital to country</small></button>
+ <button data-m="flip"><b>Flipped countries</b><small>Each wrong guess turns it closer to upright</small></button>
+ <button data-m="city"><b>Place the city</b><small>Major cities. Tap the map, get close</small></button>
+ <button data-m="land"><b>Place the landmark</b><small>From Machu Picchu to the North Cape</small></button></div>
+ <p>Every country you get right is added to your Know map.</p><p>Your map is saved only in this browser. Map data: Natural Earth. <a href="../">More free games from Tewas</a></p>`}
+$('s-play').onclick=e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(m)start(m)};
+let G;
+function start(m){G={m,n:0,pts:0,won:[]};const T=DATA.t.filter(t=>t[4]==(m=='land'));
+  G.list=m=='day'?[today]:m=='flip'?shuf(F_).slice(0,8):m=='cap'?shuf(C.filter(c=>c.c&&!c.s)).slice(0,10):shuf(T).slice(0,6);show('game');next()}
+const done=i=>{if(i){learn(i);G.won.push(i)}};
+const top_=()=>G.m=='day'?`Flipped country no. ${dayNo}`:`${G.n+1} of ${G.list.length}`;
+function next(){const c=G.list[G.n],s=$('s-game');if(!c)return end();
+ if(G.m=='cap'){s.className='pad on';const rev=Math.random()<.5,L=C.filter(o=>o.c&&!o.s),o=shuf([c,...near(c,L,3)]);
+  s.innerHTML=`<p>${top_()}</p>${c.f?`<div class="shape">${shape(c,0)}</div>`:''}<h2>${rev?`${esc(c.c)} is the capital of…`:`What is the capital of ${esc(c.n)}?`}</h2><div class="opts">${o.map(q=>`<button data-o="${q.i}">${esc(rev?q.n:q.c)}</button>`).join('')}</div><p class="msg"></p>`;
+  if(rev)s.querySelector('.shape')?.remove();
+  s.onclick=e=>{const b=e.target.closest('[data-o]');if(e.target.id=='nx'){G.n++;return next()}if(!b||s.dataset.d==G.n+G.m)return;s.dataset.d=G.n+G.m;const ok=b.dataset.o==c.i;b.className=ok?'ok':'no';s.querySelector(`[data-o="${c.i}"]`).className='ok';if(ok){G.pts++;done(c.i)}
+   s.querySelector('.msg').textContent=ok?`Right. ${c.n} is yours.`:`${c.c} is the capital of ${c.n}.`;s.insertAdjacentHTML('beforeend','<button id="nx" class="go">Next</button>');$('nx').focus()};delete s.dataset.d}
+ else if(G.m=='flip'||G.m=='day'){s.className='pad on';let a=180,tries=0,over=false;const o=shuf([c,...near(c,F_,7)]);
+  s.innerHTML=`<p>${top_()}</p><div class="shape">${shape(c,a)}</div><h2>Which country is upside down?</h2><div class="opts">${o.map(q=>`<button data-o="${q.i}">${esc(q.n)}</button>`).join('')}</div><p class="msg">Four tries. A wrong guess turns it 45° towards upright.</p>`;
+  s.onclick=e=>{if(e.target.id=='nx'){G.n++;return next()}const b=e.target.closest('[data-o]');if(!b||over||b.className)return;tries++;const ok=b.dataset.o==c.i,msg=s.querySelector('.msg');b.className=ok?'ok':'no';
+   if(ok){over=true;G.pts+=5-tries;msg.textContent=`${c.n}, solved in ${tries} ${tries==1?'try':'tries'}.`;done(c.i)}else if(tries==4){over=true;msg.textContent=`It was ${c.n}.`;s.querySelector(`[data-o="${c.i}"]`).className='ok'}else{a-=45;msg.textContent=`Not ${by[b.dataset.o].n}. ${4-tries} left.`}
+   if(over){a=0;if(G.m=='day'&&st.day[day]==null){st.day={[day]:ok?tries:-1};save()}s.insertAdjacentHTML('beforeend','<button id="nx" class="go">'+(G.m=='day'?'Done':'Next')+'</button>');$('nx').focus()}
+   s.querySelector('.shape g').style.transform=`rotate(${a}deg)`}}
+ else{s.className='on';let over=false;s.innerHTML=`<div class="q"><p>${top_()}, ${G.pts} points</p><h2>Where is ${esc(c[0])}?</h2><p id="ans">Zoom in and tap the map.</p></div><div class="map" id="gm"></div>`;s.onclick=null;
+  const g=Map_($('gm'),C,DATA.rest,(i,x,y)=>{if(over)return;const p=inv(x,y);if(!p)return;over=true;const km=dist(p,[c[3],c[2]]),pts=Math.max(0,Math.round(100-km/25)),[tx,ty]=ee(c[3],c[2]);G.pts+=pts;
+   const w=Math.max(150,Math.hypot(tx-x,ty-y)*1.8),u=w/1000;g.go((x+tx)/2,(y+ty)/2,w);
+   g.over.innerHTML=`<line x1="${x}" y1="${y}" x2="${tx}" y2="${ty}" stroke="#122b35" stroke-width="3" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/><circle cx="${x}" cy="${y}" r="${16*u}" fill="#122b35"/><circle cx="${tx}" cy="${ty}" r="${20*u}" fill="#d92b4b" stroke="#fff" stroke-width="${5*u}"/>`;
+   const nm=c[1].replace(' of America','');$('ans').textContent=`${km<50?'Spot on':Math.round(km/10)*10+' km away'}. ${c[0]}${c[1]&&nm!=c[0]?' is in '+(nm=='Turkey'?'Türkiye':nm.replace(' S.A.R.','')):''}. ${pts} points.`;
+   const h=C.find(o=>o.n==nm||(nm=='Turkey'&&o.i=='TR'));if(h&&pts>=80)done(h.i);
+   $('ans').insertAdjacentHTML('afterend','<button id="nx" class="go">Next</button>');$('nx').onclick=()=>{G.n++;next()}},()=>'');
+ }}
+function end(){const s=$('s-game'),max=G.m=='cap'?G.list.length:G.m=='city'||G.m=='land'?G.list.length*100:G.list.length*4,w=[...new Set(G.won)];s.className='pad on';s.onclick=e=>{const a=e.target.dataset.a;if(a=='again')start(G.m);if(a){if(a=='map'&&world&&st.view=='b'&&G.won.length)st.view='k';show(a=='again'?'game':a)}};
+ s.innerHTML=`<h2>${G.m=='day'?(st.day[day]>0?'Got it. See you tomorrow.':'Tomorrow is another country.'):'Round done'}</h2><p class="big">${G.pts} of ${max}</p><p>${w.length?'Won: '+w.map(i=>esc(by[i].n)).join(', ')+'.':'No countries won this time.'}</p><div class="row">${G.m=='day'?'':'<button class="go" data-a="again">Play again</button>'}<button data-a="map">See my map</button><button data-a="play">Other games</button></div>`}
+// Equal Earth frem og tilbake
+const A=[1.340264,-.081106,.000893,.003796],Q=Math.sqrt(3)/2,R=Math.PI/180;
+function ee(lo,la){const t=Math.asin(Q*Math.sin(la*R)),u=t*t,s=u*u*u;return[500+184.7*lo*R*Math.cos(t)/(Q*(A[0]+3*A[1]*u+s*(7*A[2]+9*A[3]*u))),243-184.7*t*(A[0]+A[1]*u+s*(A[2]+A[3]*u))]}
+function inv(x,y){x=(x-500)/184.7;y=(243-y)/184.7;let t=y;for(let i=0;i<12;i++){const u=t*t,s=u*u*u;t-=(t*(A[0]+A[1]*u+s*(A[2]+A[3]*u))-y)/(A[0]+3*A[1]*u+s*(7*A[2]+9*A[3]*u))}const u=t*t,s=u*u*u,q=Math.sin(t)/Q,lo=Q*x*(A[0]+3*A[1]*u+s*(7*A[2]+9*A[3]*u))/Math.cos(t)/R;return Math.abs(q)>1||Math.abs(lo)>180?null:[lo,Math.asin(q)/R]}
+const dist=(a,b)=>{const p=a[1]*R,q=b[1]*R,h=Math.sin((q-p)/2)**2+Math.cos(p)*Math.cos(q)*Math.sin((b[0]-a[0])*R/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+
+// ---- Sammen ---- (kode: to bokstaver per land)
+const link=()=>location.origin+location.pathname+(code()?'#f='+code():'');
+const code=()=>C.filter(c=>has('been',c.i)).map(c=>c.i).join('')||'';
+const parse=t=>{const a=(t.split('#f=').pop().toUpperCase().replace(/[^A-Z]/g,'').match(/../g)||[]);return new Set(a.filter(i=>by[i]))};
+const SAMPLE='NOSEDKDEFRESITGRTRTHUSMXISGBPT';
+let T_;
+function us(){const s=$('s-us'),f=parse(st.friend),B=new Set(C.filter(c=>has('been',c.i)).map(c=>c.i)),all=new Set([...B,...f]),both=[...B].filter(i=>f.has(i)).length;
+ s.innerHTML=`<h2>${f.size&&!B.size?`Your friend has been to ${f.size} countries`:f.size?`Together you've been to ${all.size} countries`:'Lay two maps on top of each other'}</h2>
+ <div class="tog"><div class="b"><b>${B.size-both}</b>only you</div><div class="x"><b>${both}</b>both of you</div><div class="k"><b>${f.size-both}</b>only your friend</div></div>
+ <div class="map tmap" id="tm"></div>
+ ${f.size?`<p>Neither of you has been to ${197-all.size} countries. How about <b>${esc(shuf(C.filter(c=>!all.has(c.i)&&c.f))[0]?.n||'the Moon')}</b> next?</p>`:''}
+ <div class="row"><button id="cp" class="go"${code()?'':' disabled'}>Send my map to a friend</button></div><p id="cs">${code()?'Your friend opens the link and sees both maps together.':'Mark a few countries on your map first.'}</p>
+ <label for="fr">Got a link from a friend? Paste it here</label><input id="fr" value="${esc(st.friend)}" placeholder="Friend's link" autocomplete="off">
+ <div class="row"><button id="ok">Combine maps</button><button id="own">It's my own map</button><button id="smp">Try a sample friend</button></div>`;
+ T_=Map_($('tm'),C,DATA.rest,()=>{},i=>B.has(i)?(f.has(i)?'x':'b'):f.has(i)?'k':'');T_.go(500,243,1000);
+ $('ok').onclick=()=>{st.friend=$('fr').value;save();us()};$('own').onclick=()=>{const a=parse($('fr').value);if(!a.size)return;st.been=[...new Set([...st.been,...a])];st.friend='';save();show('map');$('tag').textContent=a.size+' countries added'};$('smp').onclick=()=>{st.friend=SAMPLE;save();us()};
+ $('cp').onclick=async()=>{const u=link();try{if(navigator.share)await navigator.share({text:'Lay your map on top of mine',url:u});else{await navigator.clipboard.writeText(u);$('cs').textContent='Link copied. Paste it in a message to your friend.'}}catch(e){if(e.name!='AbortError')$('cs').textContent='Copy this link: '+u}}}
+function list(){const s=$('s-list'),L=world?C:DATA.us,G=world?[['Easy to forget',TINY.map(i=>by[i])],...['Europe','Asia','Africa','North America','South America','Oceania'].map(k=>[k,C.filter(c=>!TINY.includes(c.i)&&(c.k==k||k=='Oceania'&&!/Europe|Asia|Africa|America/.test(c.k)))])]:[['States',L]];
+ s.innerHTML=`<button id="bk" class="go">Back to the map</button><h2 id="lc"></h2>`+G.map(([k,a])=>`<h2>${k}</h2><div class="ck">${[...a].sort((x,y)=>x.n.localeCompare(y.n)).map(c=>`<button data-c="${c.i}" aria-pressed="${has('been',c.i)}">${esc(c.n)}</button>`).join('')}</div>`).join('');
+ const n=()=>{const q=count();$('lc').textContent=world?`${q.b} of 197 countries`:`${q.u} of 50 states`};n();
+ s.onclick=e=>{const i=e.target.dataset.c;if(e.target.id=='bk')return show('map');if(!i)return;toggle(i);e.target.setAttribute('aria-pressed',has('been',i));n()}}
+$('lst').onclick=()=>show('list');
+function show(t){document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('on',s.id=='s-'+t));document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t==(t=='game'?'play':t=='list'?'map':t)));
+ if(t=='map'){if(!M)build();M.paint();keys()}if(t=='play')play();if(t=='us')us();if(t=='list'){list();$('s-list').scrollTop=0}}
+document.querySelector('nav').onclick=e=>{const t=e.target.dataset.t;if(t)show(t)};
+show('map');M.fit();
+const open_=()=>{const f=location.hash.match(/^#f=([A-Za-z]+)$/);if(!f)return;const mine=f[1].toUpperCase()==code();history.replaceState(null,'',location.pathname);if(mine)return;st.friend=f[1].toUpperCase();save();show('us');if(!st.been.length)$('cs').textContent="Your friend's map is ready. Mark your own countries under My map, then come back here."};
+open_();addEventListener('hashchange',open_);
+}
+</script></body></html>
