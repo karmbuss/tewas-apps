@@ -38,7 +38,8 @@ nav button[aria-current=true]{color:#fff;box-shadow:inset 0 4px var(--been)}
 .map{flex:1;position:relative;touch-action:none;cursor:grab}
 .map svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .map path{stroke:var(--sea);stroke-width:.7;vector-effect:non-scaling-stroke;fill:var(--land)}
-.map circle{fill:var(--land);stroke:var(--ink);stroke-width:1.2;vector-effect:non-scaling-stroke}.map .far circle:not(.b):not(.k):not(.x){display:none}
+.map .dots circle{fill:var(--land);stroke:var(--ink);stroke-width:1.2;vector-effect:non-scaling-stroke}.map .far .dots circle:not(.b):not(.k):not(.x){display:none}
+.map .pin{pointer-events:none}.map .pin path{fill:var(--ink);stroke:#fff;stroke-width:2.5}.map .pin circle{fill:#fff;stroke:none}
 .map path.rest{fill:#b9c9bd}
 .map .b{fill:var(--been)}.map .k{fill:var(--know)}.map .x{fill:var(--both)}.map path[data-t]:not(.b):not(.k):not(.x){fill:#b9c9bd}.map path.hit{stroke:var(--ink);stroke-width:2}
 .zoom{position:absolute;right:12px;bottom:12px;display:grid;gap:8px}.zoom button{width:48px;padding:0;font-size:24px}
@@ -107,10 +108,10 @@ const bb=d=>{const n=d.match(/-?[\d.]+/g).map(Number),x=n.filter((_,i)=>!(i%2)),
 const DOT=new Set(W.filter(c=>!c.d||bb(c.d.split('Z')[0])<2.6).map(c=>c.i));
 // ---- kart med panorering, zoom og trykk ----
 function Map_(el,list,rest,onTap,color){
-  el.insertAdjacentHTML('afterbegin',`<svg><g>${rest?`<path class="rest" d="${rest}"/>`:''}${list.map(c=>`<path data-i="${c.i}"${c.tr?' data-t="1"':''} d="${c.d}"/>`).join('')}</g><g class="dots">${list.filter(c=>DOT.has(c.i)).map(c=>`<circle data-i="${c.i}" cx="${c.x}" cy="${c.y}"/>`).join('')}</g><g class="over"></g></svg>`);
+  el.insertAdjacentHTML('afterbegin',`<svg><g>${rest?`<path class="rest" d="${rest}"/>`:''}${list.map(c=>`<path data-i="${c.i}"${c.tr?' data-t="1"':''} d="${c.d}"/>`).join('')}</g><g class="dots">${list.filter(c=>DOT.has(c.i)).map(c=>`<circle data-i="${c.i}" cx="${c.x}" cy="${c.y}"/>`).join('')}</g><g class="over"></g><g class="pin"></g></svg>`);
   const svg=el.querySelector('svg'),v={x:0,y:0,w:1000};let r;
   const min=9,dots=[...svg.querySelectorAll('circle[data-i]')],X0=list!=DATA.us?90:0,X1=list!=DATA.us?960:1000,FW=X1-X0,ratio=()=>{r=svg.getBoundingClientRect();return r.height/(r.width||1)};
-  const put=()=>{const h=v.w*ratio();svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${h}`);const u=v.w/(r.width||1),far=v.w>330;svg.classList.toggle('far',far);for(const c of dots)c.setAttribute('r',(far?3.5:v.w>90?5:7)*u)};
+  const put=()=>{const h=v.w*ratio();svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${h}`);const u=v.w/(r.width||1),far=v.w>330;svg.classList.toggle('far',far);for(const c of dots)c.setAttribute('r',(far?3.5:v.w>90?5:7)*u);if(v.pin)svg.querySelector('.pin').setAttribute('transform',`translate(${v.pin}) scale(${u})`)};
   const clamp=()=>{const q=ratio(),full=Math.max(FW,490/q);v.w=Math.min(full,Math.max(min,v.w));const h=v.w*q;v.x=v.w>=FW?(X0+X1)/2-v.w/2:Math.min(X1-v.w,Math.max(X0,v.x));v.y=h>=490?243-h/2:Math.min(490-h,Math.max(0,v.y))};
   const fit=()=>{const q=ratio();v.w=FW;v.x=X0;v.y=0;clamp();put()};
   const pt=(X,Y)=>[v.x+(X-r.left)/r.width*v.w,v.y+(Y-r.top)/r.width*v.w];
@@ -130,7 +131,7 @@ function Map_(el,list,rest,onTap,color){
   const paint=()=>svg.querySelectorAll('[data-i]').forEach(p=>p.setAttribute('class',(color||cls)(p.dataset.i)));
   const ro=new ResizeObserver(()=>{clamp();put()});ro.observe(svg);
   paint();fit();
-  return{paint,fit,zoom,svg,over:svg.querySelector('.over'),view:v,go(x,y,w){v.w=w;clamp();v.x=x-v.w/2;v.y=y-v.w*ratio()/2;clamp();put()},hit(i){svg.querySelectorAll('.hit').forEach(p=>p.classList.remove('hit'));const p=svg.querySelector(`[data-i="${i}"]`);if(p){p.classList.add('hit');p.parentNode.append(p)}}};
+  return{paint,fit,zoom,svg,pin(p){v.pin=p;svg.querySelector('.pin').innerHTML=p?'<path d="M0 0C-4-12-15-18-15-30A15 15 0 0 1 15-30C15-18 4-12 0 0Z"/><circle cy="-30" r="5.5"/>':'';put()},over:svg.querySelector('.over'),view:v,go(x,y,w){v.w=w;clamp();v.x=x-v.w/2;v.y=y-v.w*ratio()/2;clamp();put()},hit(i){svg.querySelectorAll('.hit').forEach(p=>p.classList.remove('hit'));const p=svg.querySelector(`[data-i="${i}"]`);if(p){p.classList.add('hit');p.parentNode.append(p)}}};
 }
 
 // ---- Mitt kart ----
@@ -163,7 +164,7 @@ function play(){const d=st.day[day];$('s-play').innerHTML=`<h2>Win countries you
  <button class="today" data-m="day"><span><b>Today's flipped country</b><small>${d==null?'Upside down. Four tries.':d<0?'Not solved today. New one tomorrow.':'Solved in '+d+(d==1?' try':' tries')+'. New one tomorrow.'}</small></span>${shape(today,180).replace('<path','<path fill="#122b35"')}</button>
  <button data-m="cap"><b>Capitals</b><small>Both ways: country to capital, capital to country</small></button>
  <button data-m="flip"><b>Flipped countries</b><small>Each wrong guess turns it closer to upright</small></button>
- <button data-m="city"><b>Place the city</b><small>Major cities. Tap the map, get close</small></button>
+ <button data-m="city"><b>Place the city</b><small>Major cities. Drop a pin, get close</small></button>
  <button data-m="land"><b>Place the landmark</b><small>From Machu Picchu to the North Cape</small></button></div>
  <p>Every country you get right is added to your Know map.</p><p>Your map is saved only in this browser. Map data: Natural Earth. <a href="../">More free games from Tewas</a></p>`}
 $('s-play').onclick=e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(m)start(m)};
@@ -184,13 +185,17 @@ function next(){const c=G.list[G.n],s=$('s-game');if(!c)return end();
    if(ok){over=true;G.pts+=5-tries;msg.textContent=`${c.n}, solved in ${tries} ${tries==1?'try':'tries'}.`;done(c.i)}else if(tries==4){over=true;msg.textContent=`It was ${c.n}.`;s.querySelector(`[data-o="${c.i}"]`).className='ok'}else{a-=45;msg.textContent=`Not ${by[b.dataset.o].n}. ${4-tries} left.`}
    if(over){a=0;if(G.m=='day'&&st.day[day]==null){st.day={[day]:ok?tries:-1};save()}s.insertAdjacentHTML('beforeend','<button id="nx" class="go">'+(G.m=='day'?'Done':'Next')+'</button>');$('nx').focus()}
    s.querySelector('.shape g').style.transform=`rotate(${a}deg)`}}
- else{s.className='on';let over=false;s.innerHTML=`<div class="q"><p>${top_()}, ${G.pts} points</p><h2>Where is ${esc(c[0])}?</h2><p id="ans">Zoom in and tap the map.</p></div><div class="map" id="gm"></div>`;s.onclick=null;
-  const g=Map_($('gm'),C,DATA.rest,(i,x,y)=>{if(over)return;const p=inv(x,y);if(!p)return;over=true;const km=dist(p,[c[3],c[2]]),pts=Math.max(0,Math.round(100-km/25)),[tx,ty]=ee(c[3],c[2]);G.pts+=pts;
+ else{s.className='on';let over=false,at=null;s.innerHTML=`<div class="q"><p>${top_()}, ${G.pts} points</p><h2>Where is ${esc(c[0])}?</h2><p id="ans">Tap the map to drop a pin. Zoom in and tap again to move it.</p><button id="nx" class="go" disabled>Lock in my pin</button></div><div class="map" id="gm"><div class="zoom"><button id="gi" aria-label="Zoom in">+</button><button id="gu" aria-label="Zoom out">−</button></div></div>`;s.onclick=null;
+  const g=Map_($('gm'),C,DATA.rest,(i,x,y)=>{if(over||!inv(x,y))return;at=[x,y];g.pin(at);$('nx').disabled=false},()=>'');
+  $('gi').onclick=()=>zoomAt(.5);$('gu').onclick=()=>zoomAt(2);
+  // zoom mot naala naar den er satt
+  const zoomAt=f=>{if(at&&!over){const w=g.view.w*f;g.go(...at,w)}else g.zoom(f)};
+  $('nx').onclick=()=>{if(over){G.n++;return next()}if(!at)return;over=true;const[x,y]=at,p=inv(x,y),km=dist(p,[c[3],c[2]]),pts=Math.max(0,Math.round(100-km/25)),[tx,ty]=ee(c[3],c[2]);G.pts+=pts;g.pin(null);
    const w=Math.max(150,Math.hypot(tx-x,ty-y)*1.8),u=w/1000;g.go((x+tx)/2,(y+ty)/2,w);
    g.over.innerHTML=`<line x1="${x}" y1="${y}" x2="${tx}" y2="${ty}" stroke="#122b35" stroke-width="3" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/><circle cx="${x}" cy="${y}" r="${16*u}" fill="#122b35"/><circle cx="${tx}" cy="${ty}" r="${20*u}" fill="#d92b4b" stroke="#fff" stroke-width="${5*u}"/>`;
    const nm=c[1].replace(' of America','');$('ans').textContent=`${km<50?'Spot on':Math.round(km/10)*10+' km away'}. ${c[0]}${c[1]&&nm!=c[0]?' is in '+(nm=='Turkey'?'Türkiye':nm.replace(' S.A.R.','')):''}. ${pts} points.`;
    const h=C.find(o=>o.n==nm||(nm=='Turkey'&&o.i=='TR'));if(h&&pts>=80)done(h.i);
-   $('ans').insertAdjacentHTML('afterend','<button id="nx" class="go">Next</button>');$('nx').onclick=()=>{G.n++;next()}},()=>'');
+   $('nx').textContent='Next'}
  }}
 function end(){const s=$('s-game'),max=G.m=='cap'?G.list.length:G.m=='city'||G.m=='land'?G.list.length*100:G.list.length*4,w=[...new Set(G.won)];s.className='pad on';s.onclick=e=>{const a=e.target.dataset.a;if(a=='again')start(G.m);if(a){if(a=='map'&&world&&st.view=='b'&&G.won.length)st.view='k';show(a=='again'?'game':a)}};
  s.innerHTML=`<h2>${G.m=='day'?(st.day[day]>0?'Got it. See you tomorrow.':'Tomorrow is another country.'):'Round done'}</h2><p class="big">${G.pts} of ${max}</p><p>${w.length?'Won: '+w.map(i=>esc(by[i].n)).join(', ')+'.':'No countries won this time.'}</p><div class="row">${G.m=='day'?'':'<button class="go" data-a="again">Play again</button>'}<button data-a="map">See my map</button><button data-a="play">Other games</button></div>`}
